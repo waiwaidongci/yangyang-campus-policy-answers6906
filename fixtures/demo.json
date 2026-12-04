@@ -1,0 +1,186 @@
+[
+  {
+    "action": "bootstrap_policy_site",
+    "data": {
+      "credential": "demo-campus-policy-admin-H8r2W4x6"
+    },
+    "expect": {
+      "role": "admin"
+    }
+  },
+  {
+    "action": "register_reader",
+    "data": {
+      "credential": "demo-campus-policy-admin-H8r2W4x6",
+      "principal": "reader-staff",
+      "reader_credential": "demo-campus-reader-staff-yfa9",
+      "groups": [
+        "staff"
+      ]
+    },
+    "expect": {
+      "principal": "reader-staff"
+    }
+  },
+  {
+    "action": "stage_policy",
+    "data": {
+      "credential": "demo-campus-policy-admin-H8r2W4x6",
+      "document": "studio-guide",
+      "title": "校园手作间规则",
+      "version": 1,
+      "sections": [
+        {
+          "section": "reservation",
+          "label": "借用预约",
+          "body": "手作间的借用预约应提前两天。"
+        },
+        {
+          "section": "staff-only",
+          "label": "教师钥匙核对",
+          "body": "教师钥匙在西门服务台按票签领。",
+          "audiences": [
+            "staff"
+          ]
+        }
+      ]
+    },
+    "expect": {
+      "sections": 2,
+      "version": 1
+    }
+  },
+  {
+    "action": "publish_policy",
+    "data": {
+      "credential": "demo-campus-policy-admin-H8r2W4x6",
+      "document": "studio-guide",
+      "version": 1
+    },
+    "expect": {
+      "publication": "active"
+    }
+  },
+  {
+    "action": "open_conversation",
+    "data": {
+      "credential": "demo-campus-reader-staff-yfa9",
+      "conversation": "studio-visit"
+    },
+    "expect": {
+      "opened": true
+    }
+  },
+  {
+    "action": "ask_policy",
+    "data": {
+      "credential": "demo-campus-reader-staff-yfa9",
+      "conversation": "studio-visit",
+      "limit": 1,
+      "question": "教师钥匙在哪里"
+    },
+    "expect": {
+      "status": "answered",
+      "turn": 1
+    }
+  },
+  {
+    "action": "ask_policy",
+    "data": {
+      "credential": "demo-campus-reader-staff-yfa9",
+      "conversation": "studio-visit",
+      "limit": 1,
+      "question": "那么还有吗"
+    },
+    "expect": {
+      "status": "answered",
+      "turn": 2
+    }
+  },
+  {
+    "action": "withdraw_policy",
+    "data": {
+      "credential": "demo-campus-policy-admin-H8r2W4x6",
+      "document": "studio-guide",
+      "version": 1
+    },
+    "expect": {
+      "publication": "withdrawn"
+    }
+  },
+  {
+    "action": "cite_conversation_turn",
+    "data": {
+      "credential": "demo-campus-reader-staff-yfa9",
+      "conversation": "studio-visit",
+      "limit": 1,
+      "turn": 1
+    },
+    "expect": {
+      "status": "no_evidence",
+      "citations": []
+    }
+  },
+  {
+    "action": "stage_policy",
+    "data": {
+      "credential": "demo-campus-policy-admin-H8r2W4x6",
+      "document": "studio-guide",
+      "title": "校园手作间规则",
+      "version": 2,
+      "sections": [
+        {
+          "section": "reservation",
+          "label": "借用预约",
+          "body": "手作间的借用预约应提前三天。"
+        }
+      ]
+    },
+    "expect": {
+      "sections": 1,
+      "version": 2
+    }
+  },
+  {
+    "action": "publish_policy",
+    "data": {
+      "credential": "demo-campus-policy-admin-H8r2W4x6",
+      "document": "studio-guide",
+      "version": 2
+    },
+    "expect": {
+      "version": 2,
+      "publication": "active"
+    }
+  },
+  {
+    "action": "ask_policy",
+    "data": {
+      "credential": "demo-campus-reader-staff-yfa9",
+      "conversation": "studio-visit",
+      "limit": 1,
+      "question": "手作间借用预约"
+    },
+    "expect": {
+      "status": "answered",
+      "turn": 3,
+      "answer": "[1] 手作间的借用预约应提前三天。"
+    }
+  },
+  {
+    "action": "visible_policies",
+    "data": {
+      "credential": "demo-campus-reader-staff-yfa9"
+    },
+    "expect": {
+      "documents": [
+        {
+          "document": "studio-guide",
+          "version": 2,
+          "title": "校园手作间规则",
+          "sections": 1
+        }
+      ]
+    }
+  }
+]

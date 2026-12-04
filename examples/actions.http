@@ -1,0 +1,16 @@
+@base = http://127.0.0.1:19412
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+POST {{base}}/v1/actions/bootstrap_policy_site
+Content-Type: application/json
+
+{
+  "credential": "demo-campus-policy-admin-H8r2W4x6"
+}
