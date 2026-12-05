@@ -1,9 +1,11 @@
 """Combine authorized search, citations, publication workflow and dialogue operations."""
-from . import corpus, dialogue, identity, retrieval
+import json
+
+from . import corpus, dialogue, identity, marks, retrieval
 
 
 def configure(db):
-    for component in (identity, corpus, dialogue):
+    for component in (identity, corpus, dialogue, marks):
         component.configure(db)
 
 
@@ -54,9 +56,42 @@ def search(db, data):
     name = data.get("document")
     if name is not None:
         name = identity.key(name, "document")
+    group = data.get("group")
+    if group is not None:
+        group = identity.key(group, "group")
+        if group not in actor["groups"]:
+            raise ValueError("Select one of your current reader groups")
     refs = retrieval.rank(list(corpus.visible(db, actor, name)), query, [], limit)
+    counts = [0] * len(refs)
+    if group is not None:
+        refs, counts = marks.apply_boosts(db, group, marks.conditions_key(query, name), refs)
+    search_id = marks.record_search(db, actor["principal"], group, query, name, refs)
     return {**retrieval.format_answer(refs), "matches": len(refs),
-            "highlights": retrieval.terms_from_citations(refs, query)}
+            "highlights": retrieval.terms_from_citations(refs, query),
+            "search_id": search_id, "group": group, "mark_counts": counts}
+
+
+def mark_citation(db, data):
+    return marks.mark(db, identity.get(db, data), data)
+
+
+def unmark_citation(db, data):
+    return marks.unmark(db, identity.get(db, data), data)
+
+
+def update_membership(db, data):
+    identity.get(db, data, admin=True)
+    name = data.get("principal")
+    before = None
+    if isinstance(name, str):
+        row = db.execute(
+            "SELECT policy_groups FROM policy_principals WHERE principal=? AND role='reader'",
+            (name,)).fetchone()
+        before = json.loads(row["policy_groups"]) if row else None
+    result = identity.membership(db, data)
+    if before is not None:
+        marks.record_leaves(db, result["principal"], before, result["groups"])
+    return result
 
 
 def open_dialogue(db, data):
@@ -148,7 +183,7 @@ ACTIONS = {
     "cite_conversation_turn": cite_turn,
     "clear_conversation_context": clear_context,
     "register_reader": identity.register,
-    "update_membership": identity.membership,
+    "update_membership": update_membership,
     "rotate_reader_credential": identity.rotate,
     "rotate_my_credential": identity.rotate_own,
     "reader_identity": verify_reader,
@@ -162,6 +197,8 @@ ACTIONS = {
     "verify_citations": check_citations,
     "preview_reader_scope": preview_reader,
     "find_policy_evidence": search,
+    "mark_policy_citation": mark_citation,
+    "unmark_policy_citation": unmark_citation,
     "open_conversation": open_dialogue,
     "ask_policy": ask,
     "conversation_history": history,
